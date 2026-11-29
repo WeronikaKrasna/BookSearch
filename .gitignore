@@ -41,3 +41,33 @@ example
 # generated native folders
 /ios
 /android
+
+
+# Python / ML / YOLO
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+runs/
+*.pt
+*.onnx
+*.tar
+*.tar.gz
+*.zip
+
+# Go
+*.exe
+*.test
+*.out
+vendor/
+
+# Testowe obrazy / lokalne artefakty
+logen.jpg
+logen_wyciete.jpg
+monet.jpg
+niebieska.jpg
+przycieta_ksiazka.jpg
+przyciety_text.jpg
+
+trenowanie_modeli/

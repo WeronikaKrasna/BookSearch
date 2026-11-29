@@ -13,7 +13,6 @@ export default function register() {
     const [username, setusername] = useState('');
     const [userpass, setuserpass] = useState('');
     const [repeatpass, setRepeatPass] = useState('');
-    const [userage, setuserage] = useState(0);
     
 
     const [showPassword, setShowPassword] = useState(false);
@@ -21,10 +20,6 @@ export default function register() {
 
     const rejestracja = () => {
 
-        if(Number(userage) >= 120){
-            Alert.alert('Podano zly wiek')
-        } else
-              router.replace('/login')
     }
 
     return(
@@ -37,15 +32,6 @@ export default function register() {
             secureTextEntry={false}
             keyboardType="default"
             />
-
-            
-            <InfoInput
-             placeholder='Wiek'
-             onChangeText={(text) =>setuserage(Number(text))}
-            secureTextEntry={false}
-            keyboardType="numeric"
-            />
-
 
            <View style={styles.passInput}>
             <TextInput

@@ -1,4 +1,4 @@
-import { ImageBackground, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookImg from "../../../assets/images/Book.png";
 
@@ -9,18 +9,16 @@ const app = () => {
   
   return(
     <SafeAreaView style={styles.container}>
-      <ImageBackground
-       source={BookImg}
-       resizeMode="cover"
-       style={styles.BackgroundImage}>
+      <View style={StyleSheet.absoluteFill}>
+           <Image
+           source={BookImg}
+           resizeMode="cover"
+           style={styles.BackgroundImage}/>
+       </View>
 
-        <View style={styles.Box}>
-          <Text></Text>
+         <View style={styles.Box}>
+          <Text style={styles.text}>Strona glowna</Text>
         </View>
- 
-    
-
-      </ImageBackground>
     </SafeAreaView>
 
   )
@@ -34,7 +32,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   text: {
-    color: 'white',
+    color: 'black',
     fontSize: 42,
     fontWeight: 'bold',
     textAlign: 'center'

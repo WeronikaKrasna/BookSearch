@@ -32,7 +32,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+      "expo-camera",
+      {
+        "cameraPermission": "Aplikacja potrzebuje o dostep do aparatu"
+      }
+    ],
+    [
+      "expo-document-picker",
+      {
+        "iCloudContainerEnvironment": "Production"
+      }
+    ]
     ],
     "experiments": {
       "typedRoutes": true,

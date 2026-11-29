@@ -21,8 +21,24 @@ export default function RootLayout() {
       options={{headerShown: true}}
       />
       <Stack.Screen
-      name='PhotoScreen'
-      options={{headerShown:false}}/>
+      name='(tabs)'
+      options={{headerShown:false}}
+      />
+      {}
+      <Stack.Screen
+      name='photoScreen_noLogin'
+      options={{headerShown:false}}
+      />
+      {}
+      <Stack.Screen
+      name='book_check'
+      options={{headerShown:false}}
+      />
+      {}
+      <Stack.Screen
+      name='book_review'
+      options={{headerShown:false}}
+      />
       {}
     </Stack>
   );

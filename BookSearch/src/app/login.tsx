@@ -2,7 +2,7 @@
 import InfoInput from "@/components/InfoInput";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, ImageBackground, StyleSheet, Text, View } from "react-native";
+import { Button, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookImp from "../../assets/images/Book.png";
 
@@ -26,7 +26,7 @@ const loginScreen = () => {
     }
 
     const SkipLogowania = () => {
-        router.replace('/(tabs)/PhotoScreen')
+        router.replace('/photoScreen_noLogin')
     }
 
 
@@ -34,20 +34,24 @@ const loginScreen = () => {
         <>
        
         <SafeAreaView style={styles.container}>
-             <ImageBackground
-            source={BookImp}
-            resizeMode="cover"
-            style={styles.BackgroundImage}>
+             <View style={StyleSheet.absoluteFill}>
+                <Image
+                source={BookImp}
+                resizeMode="cover"
+                style={styles.BackgroundImage}/>
+             </View>
             
             <InfoInput
             placeholder='Nazwa Uzytkownika'
             onChangeText={setuserName}
             secureTextEntry={false}
+            keyboardType="default"
             />
             <InfoInput
             placeholder='Haslo'
             onChangeText={setuserPass}
             secureTextEntry={true}
+            keyboardType="default"
             
             />
 
@@ -56,22 +60,21 @@ const loginScreen = () => {
            <Button title="Zaloguj"
            onPress={logowanie} />
 
-           <Text>Lub</Text>
+           <Text style={styles.text}>Lub</Text>
 
            <Button title='Zarejestruj sie'
            onPress={rejestracja}/>
 
 
            <Button
-           title='Bez Logowania'
+           title='Bez Logowania' 
            onPress={SkipLogowania}
            />
 
             
             </View>
 
-        </ImageBackground>
-        
+
         </SafeAreaView>
            
         </>
@@ -87,6 +90,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'black',
         justifyContent: 'flex-end',
         flex:1,
+        alignItems: 'center',
     },
     BackgroundImage: {
         width:'100%',
@@ -102,5 +106,10 @@ const styles = StyleSheet.create({
         height: '15%',
         width: '90%',
         borderRadius: 10
-    }
+    },
+    text: {
+        color:'white',
+        textAlign:'center',
+    },
+
 })
