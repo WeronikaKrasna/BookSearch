@@ -119,7 +119,7 @@ func obsluga_ksiazki() {
 		// 	res, err = http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q=intitle:"+title_url+"&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 		// }
 
-		res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q="+title_url+"+"+author_url+"&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
+		res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q="+title_url+"+"+author_url+"&key=", nil)
 
 		//res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q=isbn:9788368069198&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 
