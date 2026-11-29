@@ -1,8 +1,12 @@
 from ultralytics import YOLO
 import pytesseract
 import cv2
-from fastapi import FastAPI
+from fastapi import FastAPI, File, UploadFile, HTTPException
 import easyocr
+import numpy as np
+from PIL import Image 
+import io
+from pathlib import Path
 
 app = FastAPI()
 
@@ -13,14 +17,37 @@ pytesseract.pytesseract.tesseract_cmd = r'C:/Program Files/Tesseract-OCR/tessera
 image_path = 'monet.jpg'
 
 
+
+
 model = YOLO('book_detection.pt')
 model_2 = YOLO('title_author_detection.pt')
 
-@app.get("/")
-def Begin():
+@app.post("/title_recognise")
+async def Begin(image: UploadFile = File(...)):
+
+  content = await image.read()
+  if not content:
+        raise HTTPException(status_code=400, detail="Pusty plik")
+
     
-  results = model(image_path)
-  img = cv2.imread(image_path)
+  #results = model(image_path)
+  #img = cv2.imread(image_path)
+
+  np_arr = np.frombuffer(content, np.uint8)
+  img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+  if img is None:
+    raise HTTPException(status_code=400, detail="Nie udało się zdekodować obrazka w OpenCV")
+
+  pil_img = Image.open(io.BytesIO(content)).convert("RGB")
+  save_path = Path("co_dostal_python.jpg").resolve()
+  pil_img.save(save_path)
+  results = model(pil_img)
+  print("Zapisano pod:", save_path)
+
+  
+
+  #results = model(content)
+  #img = cv2.imread(content)
 
   if (len(results[0].boxes) > 0):
     box = results[0].boxes[0].xyxy[0].tolist()

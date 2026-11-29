@@ -1,13 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"strings"
 
@@ -45,16 +46,45 @@ type DataBase_Response struct {
 	cena       float32
 }
 
+var file_przeslany multipart.File
+
 func obsluga_ksiazki() {
 
-	res1, err := http.Get("http://127.0.0.1:8000")
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+
+	part, err := writer.CreateFormFile("image", "book.jpg")
 
 	if err != nil {
-		fmt.Printf("cos nie pyklo: %v", err)
+		fmt.Println("Blad", err)
+		return
+	}
 
+	if _, err := io.Copy(part, file_przeslany); err != nil {
+		fmt.Println("Blad", err)
+		return
+	}
+
+	if err := writer.Close(); err != nil {
+		fmt.Println("Blad", err)
+		return
+	}
+
+	req, err := http.NewRequest(http.MethodPost, "http://127.0.0.1:8000/title_recognise", &body)
+	if err != nil {
+		fmt.Printf("cos nie pyklo: %v", err)
+		return
+	}
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+
+	res1, err := http.DefaultClient.Do(req)
+	if err != nil {
+		fmt.Printf("cos nie pyklo przy wysylaniu do pythona: %v\n", err)
+		return
 	} else {
 		//fmt.Printf("zadzialalo: %v", res)
 
+		defer res1.Body.Close()
 		test := json.NewDecoder(res1.Body)
 		var pierwsza_ksiazka Book
 
@@ -180,20 +210,22 @@ func get_book(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Brak pliku image", http.StatusBadRequest)
 		return
 	}
+	file_przeslany = file
 	defer file.Close()
 
 	fmt.Println("Odebrano plik:", header.Filename, "rozmiar:", header.Size)
 
-	data, err := io.ReadAll(file)
-	if err != nil {
-		http.Error(w, "Błąd odczytu pliku", http.StatusInternalServerError)
-		return
-	}
+	obsluga_ksiazki()
+	// data, err := io.ReadAll(file)
+	// if err != nil {
+	// 	http.Error(w, "Błąd odczytu pliku", http.StatusInternalServerError)
+	// 	return
+	// }
 
-	if err := os.WriteFile("debug_upload.jpg", data, 0644); err != nil {
-		http.Error(w, "Nie udało się zapisać pliku", http.StatusInternalServerError)
-		return
-	}
+	// if err := os.WriteFile("debug_upload.jpg", data, 0644); err != nil {
+	// 	http.Error(w, "Nie udało się zapisać pliku", http.StatusInternalServerError)
+	// 	return
+	// }
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -212,4 +244,5 @@ func BookHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		get_book(w, r)
 	}
+
 }
