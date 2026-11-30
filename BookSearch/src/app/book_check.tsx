@@ -1,4 +1,4 @@
-import { useBookStore } from "@/store/useBookStore"
+import { useBookDataStore, useBookStore } from "@/store/useBookStore"
 import { Button, Image, StyleSheet} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
@@ -15,6 +15,9 @@ export default function book_check() {
 
     const clear = useBookStore((state)=> state.clear)
 
+    const Go_Response = useBookDataStore((state)=> state.add)
+    const wyznaczone = useBookDataStore((state)=>state.add_book)
+
     const  Przetwarzanie = async () => {
 
         if (!photoUri) return;
@@ -24,8 +27,6 @@ export default function book_check() {
 
 
         const formData = new FormData()
-
-        const blob = new Blob([bytes], {type:"image/jpeg"})
 
         formData.append("image", file, "photo.jpg")
 
@@ -38,12 +39,11 @@ export default function book_check() {
             throw new Error('Blad: ${response.status}')
         }
 
-     const text = await response.text();
+         const text = await response.json();
+        Go_Response(text)
+        wyznaczone(text)
 
-    console.log("STATUS:", response.status);
-    console.log("ODPOWIEDŹ SERWERA:", text);
-
-        clear()
+        router.replace('/book_review')
 
     }
 

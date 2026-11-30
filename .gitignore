@@ -51,7 +51,6 @@ __pycache__/
 venv/
 runs/
 *.pt
-*.onnx
 *.tar
 *.tar.gz
 *.zip
@@ -69,5 +68,6 @@ monet.jpg
 niebieska.jpg
 przycieta_ksiazka.jpg
 przyciety_text.jpg
+co_dostal_python.jpg
 
 trenowanie_modeli/
