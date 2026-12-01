@@ -57,7 +57,7 @@ type DataBase_Response struct {
 }
 
 type kandydaci struct {
-	Author        string
+	Author        []string
 	Title         string
 	PublishedData string
 	ISBN          string
@@ -149,8 +149,8 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 		// 	res, err = http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q=intitle:"+title_url+"&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 		// }
 
-		api_key := os.Getenv("GOOGLE_API_KEY")
-		res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q="+title_url+"+"+author_url+"&key="+api_key, nil)
+		//api_key := os.Getenv("GOOGLE_API_KEY")
+		res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q="+title_url+"+"+author_url+"&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 
 		//res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q=isbn:9788368069198&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 
@@ -179,27 +179,40 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 			return "Brak w bazie", nil
 		}
 
+		var candidates []kandydaci
+
 		if odebrana_ksiazka.TotalItems == 1 {
 			fmt.Printf("Published year = %v\n", odebrana_ksiazka.Items[0].VolumeInfo.PublishedDate)
 			fmt.Printf("Publisher = %v\n", odebrana_ksiazka.Items[0].VolumeInfo.Publisher)
-			candidates[0].Author = odebrana_ksiazka.Items[0].VolumeInfo.Authors[0]
-			candidates[0].Title = odebrana_ksiazka.Items[0].VolumeInfo.Title
-			candidates[0].PublishedData = odebrana_ksiazka.Items[0].VolumeInfo.PublishedDate
 
 			isbn := extractISBN(odebrana_ksiazka.Items[0].VolumeInfo.IndustryIdentifiers)
+			autorzy := append([]string(nil), odebrana_ksiazka.Items[0].VolumeInfo.Authors...)
 
-			candidates[0].ISBN = isbn
+			candidates = append(candidates, kandydaci{
+				Author:        autorzy,
+				Title:         odebrana_ksiazka.Items[0].VolumeInfo.Title,
+				PublishedData: odebrana_ksiazka.Items[0].VolumeInfo.PublishedDate,
+				ISBN:          isbn,
+			})
 			defer resp.Body.Close()
 			return "OK", candidates
 		} else {
-			for i := 0; i < odebrana_ksiazka.TotalItems; i++ {
-				candidates[i].Author = odebrana_ksiazka.Items[i].VolumeInfo.Authors[0]
-				candidates[i].Title = odebrana_ksiazka.Items[i].VolumeInfo.Title
-				candidates[i].PublishedData = odebrana_ksiazka.Items[i].VolumeInfo.PublishedDate
+			for i := 0; i < len(odebrana_ksiazka.Items); i++ {
 
 				isbn := extractISBN(odebrana_ksiazka.Items[i].VolumeInfo.IndustryIdentifiers)
-				candidates[i].ISBN = isbn
+				autorzy := append([]string(nil), odebrana_ksiazka.Items[i].VolumeInfo.Authors...)
+
+				candidates = append(candidates, kandydaci{
+					Author:        autorzy,
+					Title:         odebrana_ksiazka.Items[i].VolumeInfo.Title,
+					PublishedData: odebrana_ksiazka.Items[i].VolumeInfo.PublishedDate,
+					ISBN:          isbn,
+				})
+
 			}
+
+			fmt.Println("ilosc koandydatow: ", len(candidates))
+			defer resp.Body.Close()
 			return "Multiple", candidates
 		}
 	}

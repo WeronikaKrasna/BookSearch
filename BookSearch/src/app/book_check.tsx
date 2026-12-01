@@ -41,7 +41,9 @@ export default function book_check() {
 
          const text = await response.json();
         Go_Response(text)
-        wyznaczone(text)
+        wyznaczone(text.warianty)
+
+        //console.log("1. ILE PRZYSZŁO Z GO:", text.warianty?.length, text.warianty);
 
         router.replace('/book_review')
 

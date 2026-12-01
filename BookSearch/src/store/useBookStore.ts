@@ -2,9 +2,9 @@ import {create} from "zustand"
 
 
 export default interface Book {
-    Author: string
+    Author: string []
     Title: string
-    PublishedDate: string
+    PublishedData: string
     ISBN: string
 }
 
