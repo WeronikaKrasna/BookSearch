@@ -116,7 +116,8 @@ const styles = StyleSheet.create({
         width:'80%',
         backgroundColor: 'red',
         textAlign:'center',
-        fontSize:50,
+        //fontSize:50,
+        margin: '5%'
     }
 })
 

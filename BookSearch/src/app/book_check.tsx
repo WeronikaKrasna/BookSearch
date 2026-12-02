@@ -1,9 +1,10 @@
 import { useBookDataStore, useBookStore } from "@/store/useBookStore"
-import { Button, Image, StyleSheet} from "react-native"
+import { Button, Image, StyleSheet, Modal, View} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
-import {Blob} from "expo-blob"
 import {File} from "expo-file-system"
+import { useState } from "react"
+import LottieView from 'lottie-react-native'
 
 
 export default function book_check() {
@@ -15,12 +16,16 @@ export default function book_check() {
 
     const clear = useBookStore((state)=> state.clear)
 
+    const [isLoading, setIsLoanding] = useState(false)
+
     const Go_Response = useBookDataStore((state)=> state.add)
     const wyznaczone = useBookDataStore((state)=>state.add_book)
 
     const  Przetwarzanie = async () => {
 
         if (!photoUri) return;
+
+        setIsLoanding(true)
 
         const file = new File(photoUri)
         const bytes = await file.bytes()
@@ -45,6 +50,8 @@ export default function book_check() {
 
         //console.log("1. ILE PRZYSZŁO Z GO:", text.warianty?.length, text.warianty);
 
+        setIsLoanding(false)
+
         router.replace('/book_review')
 
     }
@@ -59,6 +66,19 @@ export default function book_check() {
     return(
         <>
         <SafeAreaView style={styles.container}>
+        <Modal
+            visible={isLoading}
+            transparent={true}
+            animationType="fade">
+            <View style={styles.loading_screen}>
+            <LottieView
+            autoPlay
+            loop
+            source={require('C:/Users/P50/Desktop/inzynierka/BookSearch/assets/expo.icon/Assets/Book-Loader.json')}
+            style={{ width: 150, height: 150 }}
+            />
+            </View>
+        </Modal>
             <Image 
             source={{uri: photoUri ?? undefined}}
             style={styles.image}
@@ -94,5 +114,11 @@ const styles = StyleSheet.create({
         alignItems: "center",
 
 
+    },
+
+    loading_screen: {
+        alignItems: 'center',
+        flex:1,
+        justifyContent:'center'
     }
 })

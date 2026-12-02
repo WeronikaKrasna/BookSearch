@@ -25,8 +25,9 @@ type Book struct {
 }
 
 type BookResponse struct {
-	Books []ksiazkaAPI `json:"books"`
-	Total int          `json:"total"`
+	Books     []ksiazkaAPI `json:"books"`
+	Total     int          `json:"total"`
+	Page_size int          `json:"page_size"`
 }
 
 type ksiazkaAPI struct {
@@ -130,7 +131,9 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 
 		//api_key := os.Getenv("GOOGLE_API_KEY")
 
-		request_url := "https://api2.isbndb.com/books/" + author_url + "%20" + title_url
+		author_url = author_url + "+"
+
+		request_url := "https://api2.isbndb.com/books/" + author_url + title_url
 		res, err := http.NewRequest("GET", request_url, nil)
 
 		klucz_API := os.Getenv("ISBN_API_KEY")
@@ -180,7 +183,7 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 			defer resp.Body.Close()
 			return "OK", candidates
 		} else {
-			for i := 0; i < odebrana_ksiazka.Total; i++ {
+			for i := 0; i < odebrana_ksiazka.Total; i++ { //tutaj musisz jeszcze pomyslec jak to lepiej rozwizac zebu wszytskie odpowiedzi dalo
 				autorzy := append([]string(nil), odebrana_ksiazka.Books[i].Authors...)
 
 				candidates = append(candidates, kandydaci{
