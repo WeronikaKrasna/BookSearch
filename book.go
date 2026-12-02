@@ -25,26 +25,15 @@ type Book struct {
 }
 
 type BookResponse struct {
-	TotalItems int           `json:"totalItems"`
-	Items      []itemElement `json:"items"`
+	Books []ksiazkaAPI `json:"books"`
+	Total int          `json:"total"`
 }
 
-type itemElement struct {
-	VolumeInfo VolumeInfoElement `json:"volumeInfo"`
-}
-
-type VolumeInfoElement struct {
-	PublishedDate       string               `json:"publishedDate"`
-	Language            string               `json:"language"`
-	Publisher           string               `json:"publisher"`
-	Title               string               `json:"title"`
-	Authors             []string             `json:"authors"`
-	IndustryIdentifiers []IndustryIdentifier `json:"industryIdentifiers"`
-}
-
-type IndustryIdentifier struct {
-	Type       string `json:"type"`
-	Identifier string `json:"identifier"`
+type ksiazkaAPI struct {
+	Title          string   `json:"title"`
+	ISBN13         string   `josn:"isbn13"`
+	Date_published string   `json:"date_published"`
+	Authors        []string `json:"authors"`
 }
 
 type DataBase_Response struct {
@@ -61,16 +50,6 @@ type kandydaci struct {
 	Title         string
 	PublishedData string
 	ISBN          string
-}
-
-func extractISBN(dane []IndustryIdentifier) (ISBN string) {
-	var isbn string
-	for i := 0; i < len(dane); i++ {
-		if dane[i].Type == "ISBN_13" {
-			isbn = dane[i].Identifier
-		}
-	}
-	return isbn
 }
 
 func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookResponse) (Status string, candidates []kandydaci) {
@@ -150,7 +129,13 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 		// }
 
 		//api_key := os.Getenv("GOOGLE_API_KEY")
-		res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q="+title_url+"+"+author_url+"&key=", nil)
+
+		request_url := "https://api2.isbndb.com/books/" + author_url + "%20" + title_url
+		res, err := http.NewRequest("GET", request_url, nil)
+
+		klucz_API := os.Getenv("ISBN_API_KEY")
+
+		res.Header.Add("Authorization", klucz_API)
 
 		//res, err := http.NewRequest("GET", "https://www.googleapis.com/books/v1/volumes?q=isbn:9788368069198&key=AIzaSyCrxFc3GVh1nm2XC5qrZ2dRZ78yPGkvyjY", nil)
 
@@ -171,42 +156,38 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 
 		//fmt.Println("Status HTTP od Google:", resp.StatusCode)
 
-		fmt.Println("totalItems", odebrana_ksiazka.TotalItems)
+		fmt.Println("totalItems", odebrana_ksiazka.Total)
 
 		fmt.Println("Wysyłany URL:", res.URL.String())
-		if odebrana_ksiazka.TotalItems == 0 {
+		if odebrana_ksiazka.Total == 0 {
 			fmt.Printf("Nie znaleziono ksiazki")
 			return "Brak w bazie", nil
 		}
 
 		var candidates []kandydaci
 
-		if odebrana_ksiazka.TotalItems == 1 {
-			fmt.Printf("Published year = %v\n", odebrana_ksiazka.Items[0].VolumeInfo.PublishedDate)
-			fmt.Printf("Publisher = %v\n", odebrana_ksiazka.Items[0].VolumeInfo.Publisher)
+		if odebrana_ksiazka.Total == 1 {
+			fmt.Printf("Published year = %v\n", odebrana_ksiazka.Books[0].Date_published)
 
-			isbn := extractISBN(odebrana_ksiazka.Items[0].VolumeInfo.IndustryIdentifiers)
-			autorzy := append([]string(nil), odebrana_ksiazka.Items[0].VolumeInfo.Authors...)
+			autorzy := append([]string(nil), odebrana_ksiazka.Books[0].Authors...)
 
 			candidates = append(candidates, kandydaci{
 				Author:        autorzy,
-				Title:         odebrana_ksiazka.Items[0].VolumeInfo.Title,
-				PublishedData: odebrana_ksiazka.Items[0].VolumeInfo.PublishedDate,
-				ISBN:          isbn,
+				Title:         odebrana_ksiazka.Books[0].Title,
+				PublishedData: odebrana_ksiazka.Books[0].Date_published,
+				ISBN:          odebrana_ksiazka.Books[0].ISBN13,
 			})
 			defer resp.Body.Close()
 			return "OK", candidates
 		} else {
-			for i := 0; i < len(odebrana_ksiazka.Items); i++ {
-
-				isbn := extractISBN(odebrana_ksiazka.Items[i].VolumeInfo.IndustryIdentifiers)
-				autorzy := append([]string(nil), odebrana_ksiazka.Items[i].VolumeInfo.Authors...)
+			for i := 0; i < odebrana_ksiazka.Total; i++ {
+				autorzy := append([]string(nil), odebrana_ksiazka.Books[i].Authors...)
 
 				candidates = append(candidates, kandydaci{
 					Author:        autorzy,
-					Title:         odebrana_ksiazka.Items[i].VolumeInfo.Title,
-					PublishedData: odebrana_ksiazka.Items[i].VolumeInfo.PublishedDate,
-					ISBN:          isbn,
+					Title:         odebrana_ksiazka.Books[i].Title,
+					PublishedData: odebrana_ksiazka.Books[i].Date_published,
+					ISBN:          odebrana_ksiazka.Books[i].ISBN13,
 				})
 
 			}

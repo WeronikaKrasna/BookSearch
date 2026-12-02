@@ -2,11 +2,18 @@ package main
 
 import (
 	"fmt"
+	"log"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
 
 	fmt.Println("Ruszyla maszyna")
+
+	if err := godotenv.Load(".env"); err != nil {
+		log.Println("Brak pliku .env lub błąd ładowania:", err)
+	}
 
 	db := connect_to_database()
 
