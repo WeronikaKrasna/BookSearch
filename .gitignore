@@ -71,3 +71,8 @@ przyciety_text.jpg
 co_dostal_python.jpg
 
 trenowanie_modeli/
+
+
+.env
+.env.*
+!.env.example
