@@ -6,6 +6,11 @@ export default interface Book {
     Title: string
     PublishedData: string
     ISBN: string
+    Typ: string
+    Ksiegarnia:string
+    Cena:number
+    
+
 }
 
 
@@ -28,6 +33,12 @@ type BookDataStore = {
 };
 
 
+
+type User = {
+    name: string
+    give_name:(n: string) => void,
+    clear_name:() => void
+}
 
 
 export const useBookStore = create<BookUri>((set) => ({
@@ -56,4 +67,15 @@ export const useBookDataStore = create<BookDataStore>((set) => ({
         set({wyznaczone:[]})
     }
 
+}))
+
+
+export const useUserStore = create<User>((set) => ({
+    name: " ",
+    give_name: (n: string) => {
+        set({name: n})
+    },
+    clear_name:() => {
+        set({name:" "})
+    },
 }))

@@ -1,27 +1,59 @@
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Text, Image, Button, StyleSheet, FlatList } from "react-native"
+import { Text, Image, Button, StyleSheet, FlatList, Pressable } from "react-native"
 import { useBookDataStore, useBookStore } from "@/store/useBookStore"
 import { useRouter } from "expo-router"
 
 
 export default function book_review() {
 
-
+    const data = useBookDataStore((state) =>state.BookData )
+    const wyznaczeni = useBookDataStore((state)=> state.wyznaczone)
     const photo = useBookStore((state)=> state.Uri)
     const clear = useBookStore((state)=> state.clear)
 
     const router = useRouter()
 
-    const powrot = () => {
+
+      
+ 
+    const clear_data = useBookDataStore((state)=> state.clear)
+    const clear_books = useBookDataStore((state)=>state.clear_books)
+    const add_status = useBookDataStore((state)=> state.add)
+    const add_books = useBookDataStore((state)=>state.add_book)
+
+    const wybrana = async (item: any) => {
+        clear_data()
+        clear_books()
+        
+        const isbn = item.ISBN
+
+        console.log("isbn w react---------> "+isbn)
+
+        const response = await fetch("http://192.168.1.230:8090/price", {
+        method: "POST",
+        headers: {"Content-Type": "application/json",},
+        body:JSON.stringify({isbn}),
+        })
+
+        if(!response.ok) {
+            throw new Error('Blad: '+response.status)
+        }
+        const text = await response.json()
+
+        add_status(text)
+        add_books(text.Oferty)        
+
+    }
+
+        const powrot = () => {
         clear()
+
+        //trzeba zrobic if zaleznego od tehoeny logowania
         router.replace('/login')
     }
 
-    const data = useBookDataStore((state) =>state.BookData )
-    const wyznaczeni = useBookDataStore((state)=> state.wyznaczone)
 
-    const test = [1,2,3,4, 5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]
-
+  
 
     const renderSection = () => {
         if (data?.status === "Blad") {
@@ -30,13 +62,13 @@ export default function book_review() {
             )
         }
 
-        if (data?.status === "Brak") {
+        if (data?.status === "Brak_w_bazie") {
             return (
                 <Text>Nie znaleziono ksiazki w bazie</Text>
             )
         }
 
-        if (data?.status === "Brak ksiazki") {
+        if (data?.status === "Brak_ksiazki") {
             return (
                 <Text>Nie znaleziono ksiazki na zdjeciu</Text>
             )
@@ -47,23 +79,27 @@ export default function book_review() {
             <>
             <Text>Autor: {data?.Author ? String(data.Author) : "Brak"}</Text>
             <Text>Tytul: {data?.Title ? String(data.Title) : "Brak"}</Text>
+            <Text>Cena: {data?.cena ? String(data.cena) : "Brak"}</Text>
             </>
             )
         }
-        if (data?.status==="multiple") {
+        if (data?.status ==="multiple") {
             return (
                 <>
                 <Text>Znaleziono wiele wynikow pomoz okreslic</Text>
+                
                 <FlatList
                 data={wyznaczeni}
                 keyExtractor={(item, index) => `${item.ISBN}-${index}`}
 
                 renderItem={({item}) => (
+                    <Pressable onPress={()=>wybrana(item)}>
+
 
                     <Text> {item.Author}  {item.Title} {item.PublishedData} {item.ISBN}</Text>
+                    </Pressable>
                 )}
                 style={styles.flat_list}/>
-
                 
                 
 
@@ -72,7 +108,23 @@ export default function book_review() {
                 </>
             )
         }
+
+        if(data?.status === "ok_z_cenami"){
+            return (
+                 <FlatList
+                data={wyznaczeni}
+                keyExtractor={(item, index) => `${item.ISBN}-${index}`}
+
+                renderItem={({item}) => (
+                <Text> {item.Title} {item.Ksiegarnia} {item.Typ} {item.Cena}</Text>
+                   
+                )}
+                style={styles.flat_list}/>
+            )
+        }
     }
+
+    console.log("AKTUALNY RENDER - STATUS:", data?.status, "OFERTY:", wyznaczeni?.length);
 
 
 

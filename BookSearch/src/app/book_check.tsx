@@ -58,7 +58,7 @@ export default function book_check() {
 
     const Powtorzenie = () => {
         clear()
-        router.replace('/photoScreen_noLogin')
+        router.replace('/(tabs)/photoScreen')
     }
 
 

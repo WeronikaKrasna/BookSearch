@@ -2,9 +2,11 @@
 import InfoInput from "@/components/InfoInput";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Button, Image, StyleSheet, Text, View } from "react-native";
+import { Button, Image, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookImp from "../../assets/images/Book.png";
+import { useUserStore } from "@/store/useBookStore";
+import * as SecureStore from "expo-secure-store"
 
 const loginScreen = () => {
 
@@ -14,19 +16,51 @@ const loginScreen = () => {
     const [userName, setuserName] = useState('');
     const [userpass, setuserPass] = useState('');
     const router = useRouter();
+    const setUserName = useUserStore((state)=>state.give_name)
 
-    const logowanie = () => {
+    
 
-        //tutaj bedzie zapytanie do backendu 
-        router.replace('/(tabs)');
-    }
+    const logowanie = async () => {
+
+        const response = await fetch("http://192.168.1.230:8090/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json",},
+        body:JSON.stringify({userName, userpass}),
+        
+    })
+
+        const text = await response.json()
+
+        console.log("odpowiedz: staus  "+text.status)
+        console.log("odpowiedz: token  "+text.token)
+        if (text.status === "ok"){
+            setUserName(userName)
+            await SecureStore.setItemAsync("userToken",text.token )
+
+            router.replace('/(tabs)');
+        }
+
+        if (text.status ==="Bledne_haslo") {
+            Alert.alert("Podano bledne haslo")
+            return
+        }
+
+        if (text.status === "Brak_usera") {
+            Alert.alert("Brak uzytkownika")
+            return
+        }
+
+
+
+        
+}
 
     const rejestracja = () => {
         router.push('/register')
     }
 
     const SkipLogowania = () => {
-        router.replace('/photoScreen_noLogin')
+        router.replace('/(tabs)/photoScreen')
     }
 
 
@@ -88,7 +122,7 @@ const styles = StyleSheet.create({
     container: {
         
         backgroundColor: 'black',
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
         flex:1,
         alignItems: 'center',
     },

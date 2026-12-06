@@ -1,9 +1,31 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View , Button} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookImg from "../../../assets/images/Book.png";
+import { useUserStore } from "@/store/useBookStore";
+import * as SecureStore from "expo-secure-store"
+import {useRouter} from "expo-router"
+import { useEffect } from "react";
 
 
 const app = () => {
+
+  const userName = useUserStore((state)=> state.name)
+  const router = useRouter()
+  const clear_name = useUserStore((state)=>state.clear_name)
+
+  useEffect(() => {
+  const sprawdz = async () => {
+    const zapisany = await SecureStore.getItemAsync("userToken");
+    console.log("AKTUALNY TOKEN W PAMIĘCI:", zapisany);
+}
+sprawdz()
+}, [])
+
+  const wylogowanie = async () => {
+      await SecureStore.deleteItemAsync("userToken")
+      clear_name()
+      router.replace("/login")
+  }
   
 
   
@@ -17,8 +39,12 @@ const app = () => {
        </View>
 
          <View style={styles.Box}>
-          <Text style={styles.text}>Strona glowna</Text>
+          <Text style={styles.text}>Witaj {userName}!</Text>
+
         </View>
+                  <Button
+          title="Wyloguj"
+          onPress={wylogowanie}/>
     </SafeAreaView>
 
   )

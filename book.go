@@ -39,11 +39,11 @@ type ksiazkaAPI struct {
 
 type DataBase_Response struct {
 	id         int
-	title      string
-	isbn       string
-	typ        string
-	ksiegarnia string
-	cena       float32
+	Title      string  `json:"Title"`
+	Isbn       string  `json:"ISBN"`
+	Typ        string  `json:"Ksiegarnia"`
+	Ksiegarnia string  `json:"Typ"`
+	Cena       float32 `json:"Cena"`
 }
 
 type kandydaci struct {
@@ -51,6 +51,10 @@ type kandydaci struct {
 	Title         string
 	PublishedData string
 	ISBN          string
+}
+
+type res struct {
+	Isbn string `json:"isbn"`
 }
 
 func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookResponse) (Status string, candidates []kandydaci) {
@@ -95,15 +99,13 @@ func obsluga_ksiazki(file_przeslany multipart.File, odebrana_ksiazka *BookRespon
 		var pierwsza_ksiazka Book
 
 		test.Decode(&pierwsza_ksiazka)
+		fmt.Println("co zwrocil piewsza ksiazka text :")
+
+		fmt.Println(pierwsza_ksiazka.Text)
 
 		if pierwsza_ksiazka.Text == "Nic nie znaleziono" {
 			return "Nie wykryto ksiazki", nil
 		}
-
-		fmt.Printf("Author = " + pierwsza_ksiazka.Author)
-		fmt.Printf("\n")
-		fmt.Printf("Title = " + pierwsza_ksiazka.Title)
-		fmt.Printf("\n")
 
 		defer res1.Body.Close()
 
@@ -225,7 +227,7 @@ func close_database(db *sql.DB) {
 	db.Close()
 }
 
-func select_book(db *sql.DB, value string) []DataBase_Response {
+func select_book_by_ISBN(db *sql.DB, value string) []DataBase_Response {
 	query := "SELECT * FROM books where isbn='" + value + "'"
 
 	var odpowiedz []DataBase_Response
@@ -234,7 +236,7 @@ func select_book(db *sql.DB, value string) []DataBase_Response {
 
 	for rows.Next() {
 		var book DataBase_Response
-		err = rows.Scan(&book.id, &book.title, &book.isbn, &book.typ, &book.ksiegarnia, &book.cena)
+		err = rows.Scan(&book.id, &book.Title, &book.Isbn, &book.Typ, &book.Ksiegarnia, &book.Cena)
 		if err != nil {
 			fmt.Printf("Blad: %v", err)
 			return nil
@@ -293,13 +295,13 @@ func get_book(w http.ResponseWriter, r *http.Request) {
 	case "Brak w bazie":
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status": "Brak",
+			"status": "Brak_w_bazie",
 			"More":   "Nie znaleziono ksiazki w bazie",
 		})
 	case "Nie wykryto ksiazki":
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status": "Brak ksiazki",
+			"status": "Brak_ksiazki",
 			"More":   "Nie znaleziono ksiazki na zdjeciu",
 		})
 
@@ -323,4 +325,40 @@ func BookHandler(w http.ResponseWriter, r *http.Request) {
 		get_book(w, r)
 	}
 
+}
+
+func select_price(w http.ResponseWriter, r *http.Request) {
+	var info []DataBase_Response
+
+	dekoder := json.NewDecoder(r.Body)
+
+	var response res
+
+	dekoder.Decode(&response)
+
+	db := connect_to_database()
+
+	info = select_book_by_ISBN(db, response.Isbn)
+
+	if info == nil {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"status": "Brak",
+		})
+	} else {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"status": "ok_z_cenami",
+			"Oferty": info,
+		})
+	}
+
+}
+
+func PriceHandler(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodPost:
+		w.WriteHeader(http.StatusOK)
+		select_price(w, r)
+	}
 }

@@ -7,11 +7,11 @@ export default function MyTabs() {
   return (
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#4F46E5' }}>
       <Tabs.Screen 
-        name="profile" 
+        name="LastSee" 
         options={{ 
-          title: 'profile',
+          title: 'LastSee',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color as string} />
+            <Ionicons name="list-outline" size={size} color={color as string} />
           ),
         }} 
       />

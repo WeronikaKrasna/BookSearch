@@ -1,9 +1,11 @@
 import InfoInput from "@/components/InfoInput";
+import { useUserStore } from "@/store/useBookStore";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Button, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Button, StyleSheet, TextInput, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as SecureStore from "expo-secure-store"
 
 export default function register() {
 
@@ -18,7 +20,36 @@ export default function register() {
     const [showPassword, setShowPassword] = useState(false);
     const [showRepeatPassword, setShowRepeatPassword] = useState(false);
 
-    const rejestracja = () => {
+    const setUserName = useUserStore((state)=>state.give_name)
+
+    const rejestracja = async () => {
+
+        //if(userpass === repeatpass) {
+       //     Alert.alert("Hasla nie zgadzaja sie")
+       //     return
+       // }
+
+        const response = await fetch("http://192.168.1.230:8090/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json",},
+        body:JSON.stringify({username, userpass}),
+        })
+
+        const text = await response.json()
+
+        if (text.status === "ok") {
+            setUserName(username)
+            await SecureStore.setItemAsync("userToken", text.token)
+            router.replace('/(tabs)')
+        }
+
+        if (text.status === "Blad w zakladaniu konta") {
+            Alert.alert("Blad w zakladaniu konta")
+        }
+
+        if (text.status === "Blad hashowanie") {
+            Alert.alert("Wystapil blad")
+        }
 
     }
 
@@ -40,10 +71,12 @@ export default function register() {
             onChangeText={setuserpass}
             secureTextEntry={!showPassword}/>
 
+             <Pressable onPress={() => setShowPassword(!showPassword)}>
             <MaterialCommunityIcons
             name={showPassword ? 'eye-off' : 'eye'}
             style={{marginRight: '5%'}}
             /> 
+            </Pressable>
             </View>
 
         
@@ -53,10 +86,13 @@ export default function register() {
             onChangeText={setRepeatPass}
             secureTextEntry={!showRepeatPassword}/>
 
+
+            <Pressable onPress={() => setShowRepeatPassword(!showRepeatPassword)}>
             <MaterialCommunityIcons
             name={showRepeatPassword ? 'eye-off' : 'eye'}
             style={{marginRight: '5%'}}
             /> 
+            </Pressable>
             </View>
 
             <Button

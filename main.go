@@ -15,8 +15,6 @@ func main() {
 		log.Println("Brak pliku .env lub błąd ładowania:", err)
 	}
 
-	db := connect_to_database()
-
 	//isbn := "9788383750347"
 
 	//var dane_z_bazy []DataBase_Response
@@ -25,5 +23,4 @@ func main() {
 
 	router()
 
-	close_database(db)
 }

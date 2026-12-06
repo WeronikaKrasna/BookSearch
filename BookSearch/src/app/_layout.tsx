@@ -26,11 +26,6 @@ export default function RootLayout() {
       />
       {}
       <Stack.Screen
-      name='photoScreen_noLogin'
-      options={{headerShown:false}}
-      />
-      {}
-      <Stack.Screen
       name='book_check'
       options={{headerShown:false}}
       />
