@@ -1,10 +1,11 @@
 import { Image, StyleSheet, Text, View , Button} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BookImg from "../../../assets/images/Book.png";
 import { useUserStore } from "@/store/useBookStore";
 import * as SecureStore from "expo-secure-store"
 import {useRouter} from "expo-router"
 import { useEffect } from "react";
+import AppButton from "@/components/AppButton";
+import Wallpaper from "@/components/wallpaper";
 
 
 const app = () => {
@@ -31,19 +32,14 @@ sprawdz()
   
   return(
     <SafeAreaView style={styles.container}>
-      <View style={StyleSheet.absoluteFill}>
-           <Image
-           source={BookImg}
-           resizeMode="cover"
-           style={styles.BackgroundImage}/>
-       </View>
+      <Wallpaper/>
 
          <View style={styles.Box}>
           <Text style={styles.text}>Witaj {userName}!</Text>
 
         </View>
-                  <Button
-          title="Wyloguj"
+          <AppButton
+          name="Wyloguj"
           onPress={wylogowanie}/>
     </SafeAreaView>
 

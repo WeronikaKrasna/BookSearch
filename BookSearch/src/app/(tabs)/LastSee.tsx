@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import * as SecureStore from "expo-secure-store"
 import { useRouter } from "expo-router"
 import { useEffect, useState } from "react"
+import Wallpaper from "@/components/wallpaper"
 
 
 
@@ -44,6 +45,7 @@ export default function LastSee() {
     return(
     <>
     <SafeAreaView>
+    <Wallpaper/>
     <Text>Ostatnie wyszukiwania</Text>
     </SafeAreaView>
     </>

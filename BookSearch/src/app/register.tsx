@@ -6,6 +6,8 @@ import { useState } from "react";
 import { Alert, Button, StyleSheet, TextInput, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store"
+import Wallpaper from "@/components/wallpaper";
+import AppButton from "@/components/AppButton";
 
 export default function register() {
 
@@ -57,6 +59,7 @@ export default function register() {
         <>
 
         <SafeAreaView style={styles.container}>
+            <Wallpaper/>
             <InfoInput
              placeholder='Nazwa Uzytkownika'
              onChangeText={setusername}
@@ -95,8 +98,8 @@ export default function register() {
             </Pressable>
             </View>
 
-            <Button
-            title={'Zarejestruj sie'}
+            <AppButton
+            name={'Zarejestruj sie'}
             onPress={rejestracja}/>  
 
 

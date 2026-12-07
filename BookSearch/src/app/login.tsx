@@ -4,9 +4,10 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Image, StyleSheet, Text, View, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BookImp from "../../assets/images/Book.png";
 import { useUserStore } from "@/store/useBookStore";
 import * as SecureStore from "expo-secure-store"
+import AppButton from "@/components/AppButton";
+import Wallpaper from "@/components/wallpaper";
 
 const loginScreen = () => {
 
@@ -68,12 +69,8 @@ const loginScreen = () => {
         <>
        
         <SafeAreaView style={styles.container}>
-             <View style={StyleSheet.absoluteFill}>
-                <Image
-                source={BookImp}
-                resizeMode="cover"
-                style={styles.BackgroundImage}/>
-             </View>
+             
+            <Wallpaper/>
             
             <InfoInput
             placeholder='Nazwa Uzytkownika'
@@ -91,20 +88,20 @@ const loginScreen = () => {
 
             <View style={styles.LoginButton}>
             
-           <Button title="Zaloguj"
+           <AppButton name="Zaloguj"
            onPress={logowanie} />
 
            <Text style={styles.text}>Lub</Text>
 
-           <Button title='Zarejestruj sie'
+           <AppButton name='Zarejestruj sie'
            onPress={rejestracja}/>
 
-
-           <Button
-           title='Bez Logowania' 
+        
+           <AppButton
+           name='Bez Logowania' 
            onPress={SkipLogowania}
            />
-
+        
             
             </View>
 
@@ -136,10 +133,11 @@ const styles = StyleSheet.create({
 
     }, 
     LoginButton: {
-        marginTop: 40,
+        margin: 40,
         height: '15%',
         width: '90%',
-        borderRadius: 10
+        
+
     },
     text: {
         color:'white',

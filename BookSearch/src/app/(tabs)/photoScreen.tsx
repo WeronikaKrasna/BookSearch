@@ -5,6 +5,8 @@ import {CameraView, useCameraPermissions} from "expo-camera"
 import { useBookStore } from "@/store/useBookStore"
 import { useRouter } from "expo-router"
 import * as ImagePicker from "expo-image-picker"
+import AppButton from "@/components/AppButton"
+import Wallpaper from "@/components/wallpaper"
 
 export default function photoScreen() {
 
@@ -68,15 +70,18 @@ export default function photoScreen() {
    return(
     <>
     <SafeAreaView style={styles.container}>
-    <Text>Skanowanie ksiazki bez logowania</Text>
+    <Wallpaper/>
+    <Text>Skanowanie okładki ksiazki</Text>
     <CameraView ref={useCam} style={{ flex: 1, width: '100%' }} facing="back" />
-    <Button
-    title="Zrob zdjecie"
+    <View style={styles.buttons}>
+    <AppButton
+    name="Zrob zdjecie"
     onPress={make_photo}/>
 
-        <Button
-    title="Wybierz zdjecie"
+    <AppButton
+    name="Wybierz zdjecie"
     onPress={select_photo}/>
+    </View>
     </SafeAreaView>
     </>
    ) 
@@ -102,6 +107,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    marginBottom: 36,
   },
+  buttons: {
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"center",
+    width:"90%",
+    marginTop:"5%"
+  }
+
 })

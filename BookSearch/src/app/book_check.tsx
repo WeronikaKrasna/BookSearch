@@ -1,3 +1,4 @@
+
 import { useBookDataStore, useBookStore } from "@/store/useBookStore"
 import { Button, Image, StyleSheet, Modal, View} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -5,6 +6,9 @@ import { useRouter } from "expo-router"
 import {File} from "expo-file-system"
 import { useState } from "react"
 import LottieView from 'lottie-react-native'
+import AppButton from "@/components/AppButton"
+import Wallpaper from "@/components/wallpaper"
+
 
 
 export default function book_check() {
@@ -66,6 +70,8 @@ export default function book_check() {
     return(
         <>
         <SafeAreaView style={styles.container}>
+        <Wallpaper/>
+
         <Modal
             visible={isLoading}
             transparent={true}
@@ -79,19 +85,21 @@ export default function book_check() {
             />
             </View>
         </Modal>
+        
             <Image 
             source={{uri: photoUri ?? undefined}}
             style={styles.image}
             />
-
-            <Button 
-            title="Szukamy"
+           
+            <View style={styles.buttons}>
+            <AppButton 
+            name="Szukamy"
             onPress={Przetwarzanie}/>
 
-            <Button 
-            title="Powtarzamy"
+            <AppButton 
+            name="Powtarzamy"
             onPress={Powtorzenie}/>
-
+            </View>
 
 
         </SafeAreaView>
@@ -104,15 +112,18 @@ export default function book_check() {
 const styles = StyleSheet.create({
         container: {
         flex: 1,
-        backgroundColor: '#4169E1',
-        alignItems: 'center'
+        alignItems: 'center',
+        //justifyContent:"center",
     },
     image: {
+        marginTop:"20%",
         resizeMode:"contain",
-        width: "80%",
-        height: "70%",
+       width: "80%",
+        aspectRatio: 3/4,
         alignItems: "center",
-
+        borderStyle: "solid",
+        borderColor: "#6e3b23",
+        borderWidth:5,
 
     },
 
@@ -120,5 +131,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         flex:1,
         justifyContent:'center'
-    }
+    },
+      buttons: {
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"flex-end",
+    width:"90%",
+    marginTop:"15%"
+  },
+
 })

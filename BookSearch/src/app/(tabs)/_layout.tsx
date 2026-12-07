@@ -5,7 +5,7 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 
 export default function MyTabs() {
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#4F46E5' }}>
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#9c6f44' }}>
       <Tabs.Screen 
         name="LastSee" 
         options={{ 

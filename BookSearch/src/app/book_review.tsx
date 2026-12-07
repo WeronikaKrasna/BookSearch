@@ -2,7 +2,8 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { Text, Image, Button, StyleSheet, FlatList, Pressable } from "react-native"
 import { useBookDataStore, useBookStore } from "@/store/useBookStore"
 import { useRouter } from "expo-router"
-
+import AppButton from "@/components/AppButton"
+import Wallpaper from "@/components/wallpaper"
 
 export default function book_review() {
 
@@ -124,14 +125,13 @@ export default function book_review() {
         }
     }
 
-    console.log("AKTUALNY RENDER - STATUS:", data?.status, "OFERTY:", wyznaczeni?.length);
 
 
 
     return (
         <>
-        <SafeAreaView style={styles.contains
-        }>
+        <SafeAreaView style={styles.contains}>
+        <Wallpaper/>
         <Text>wynik dzialania skryptow w pythonie</Text>
         <Image
         source={{uri: photo ?? undefined}}
@@ -141,8 +141,8 @@ export default function book_review() {
 
         {renderSection()}
 
-        <Button
-        title="Powrot"
+        <AppButton
+        name="Powrot"
         onPress={powrot}
         />
         
@@ -155,7 +155,6 @@ export default function book_review() {
 const styles = StyleSheet.create({
     contains : {
         flex:1,
-        backgroundColor: '#4169E1',
         alignItems: 'center'
     },
     image: {
