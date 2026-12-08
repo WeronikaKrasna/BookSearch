@@ -37,18 +37,22 @@ const loginScreen = () => {
         if (text.status === "ok"){
             setUserName(userName)
             await SecureStore.setItemAsync("userToken",text.token )
+            await SecureStore.setItemAsync("userName", userName)
 
             router.replace('/(tabs)');
         }
 
-        if (text.status ==="Bledne_haslo") {
+        else if (text.status ==="Bledne_haslo") {
             Alert.alert("Podano bledne haslo")
             return
         }
 
-        if (text.status === "Brak_usera") {
+        else if (text.status === "Brak_usera") {
             Alert.alert("Brak uzytkownika")
             return
+        }
+        else {
+            Alert.alert("Nastapil blad. Przepraszamy")
         }
 
 

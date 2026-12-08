@@ -8,6 +8,7 @@ import { useState } from "react"
 import LottieView from 'lottie-react-native'
 import AppButton from "@/components/AppButton"
 import Wallpaper from "@/components/wallpaper"
+import * as SecureStore from "expo-secure-store" 
 
 
 
@@ -39,8 +40,20 @@ export default function book_check() {
 
         formData.append("image", file, "photo.jpg")
 
+        const headers:Record<string, string> ={}
+
+        const token = await SecureStore.getItemAsync("userToken")
+
+        if(token) {
+            headers['Authorization'] = "Bearer "+token
+        }
+        else {
+            headers['Authorization'] = ""
+        }
+
         const response = await fetch("http://192.168.1.230:8090/book", {
             method: "POST",
+            headers:headers,
             body:formData,
         })
 
@@ -113,7 +126,6 @@ const styles = StyleSheet.create({
         container: {
         flex: 1,
         alignItems: 'center',
-        //justifyContent:"center",
     },
     image: {
         marginTop:"20%",

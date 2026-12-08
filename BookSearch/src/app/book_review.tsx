@@ -1,9 +1,14 @@
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Text, Image, Button, StyleSheet, FlatList, Pressable } from "react-native"
+import { Text, Image, StyleSheet, FlatList, Pressable, View, Dimensions } from "react-native"
 import { useBookDataStore, useBookStore } from "@/store/useBookStore"
 import { useRouter } from "expo-router"
 import AppButton from "@/components/AppButton"
 import Wallpaper from "@/components/wallpaper"
+import * as SecureStore from "expo-secure-store"
+
+   const { width: SCREEN_WIDTH } = Dimensions.get("window");
+     const ITEM_WIDTH = SCREEN_WIDTH * 0.8;
+
 
 export default function book_review() {
 
@@ -14,7 +19,7 @@ export default function book_review() {
 
     const router = useRouter()
 
-
+ 
       
  
     const clear_data = useBookDataStore((state)=> state.clear)
@@ -28,8 +33,6 @@ export default function book_review() {
         
         const isbn = item.ISBN
 
-        console.log("isbn w react---------> "+isbn)
-
         const response = await fetch("http://192.168.1.230:8090/price", {
         method: "POST",
         headers: {"Content-Type": "application/json",},
@@ -42,19 +45,24 @@ export default function book_review() {
         const text = await response.json()
 
         add_status(text)
-        add_books(text.Oferty)        
+        add_books(text.Oferty)     
+           
 
     }
 
-        const powrot = () => {
+        const powrot = async () => {
         clear()
 
-        //trzeba zrobic if zaleznego od tehoeny logowania
-        router.replace('/login')
+       
+        const token = await SecureStore.getItemAsync("userToken")
+        if(token)
+        {
+                    router.replace('/(tabs)')
+        } else {
+                    router.replace('/login')
+        }
     }
 
-
-  
 
     const renderSection = () => {
         if (data?.status === "Blad") {
@@ -85,20 +93,27 @@ export default function book_review() {
             )
         }
         if (data?.status ==="multiple") {
+
+            
             return (
                 <>
                 <Text>Znaleziono wiele wynikow pomoz okreslic</Text>
                 
                 <FlatList
                 data={wyznaczeni}
+                horizontal
+                showsHorizontalScrollIndicator={false}
                 keyExtractor={(item, index) => `${item.ISBN}-${index}`}
 
                 renderItem={({item}) => (
+                    <View style={styles.kafelek}>
                     <Pressable onPress={()=>wybrana(item)}>
-
-
-                    <Text> {item.Author}  {item.Title} {item.PublishedData} {item.ISBN}</Text>
+                    <Text> {item.Author}</Text> 
+                   <Text>  {item.Title}</Text> 
+                   <Text> {item.PublishedData} </Text> 
+                   <Text> {item.ISBN}</Text> 
                     </Pressable>
+                    </View>
                 )}
                 style={styles.flat_list}/>
                 
@@ -112,13 +127,17 @@ export default function book_review() {
 
         if(data?.status === "ok_z_cenami"){
             return (
+
                  <FlatList
                 data={wyznaczeni}
                 keyExtractor={(item, index) => `${item.ISBN}-${index}`}
-
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
                 renderItem={({item}) => (
+                    <View style={styles.kafelek}>
                 <Text> {item.Title} {item.Ksiegarnia} {item.Typ} {item.Cena}</Text>
-                   
+                   </View>
                 )}
                 style={styles.flat_list}/>
             )
@@ -160,16 +179,27 @@ const styles = StyleSheet.create({
     image: {
         resizeMode:"contain",
         width: "80%",
-        height: "70%",
+        aspectRatio: 3/4,
+        marginTop:"20%",
         alignItems: "center",
+        borderStyle: "solid",
+        borderColor: "#6e3b23",
+        borderWidth:5,
     },
     flat_list: {
         width:'80%',
-        backgroundColor: 'red',
-        textAlign:'center',
-        //fontSize:50,
-        margin: '5%'
-    }
+        backgroundColor: '#f0d9b5',
+//paddingHorizontal: 16,
+    flex:1,
+    },
+    kafelek: {
+justifyContent: "center",
+      width: ITEM_WIDTH,
+    backgroundColor: "#f0d9b5",
+    padding: 16,
+    borderRadius: 12,
+    alignItems:"center",
+    },
 })
 
 

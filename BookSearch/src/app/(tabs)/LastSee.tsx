@@ -1,9 +1,11 @@
-import { Text, Button } from "react-native"
+import { Text, StyleSheet } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import * as SecureStore from "expo-secure-store"
 import { useRouter } from "expo-router"
 import { useEffect, useState } from "react"
 import Wallpaper from "@/components/wallpaper"
+import AppButton from "@/components/AppButton"
+import PermissionGate from "@/components/PermissionGate"
 
 
 
@@ -25,29 +27,29 @@ export default function LastSee() {
         router.replace('/login')
     }
 
+
+
     if( isLogged === null) {
         return(
-            <>
-            <SafeAreaView>
-                <Text>
-                    Wymagane zalogowanie, aby zobaczyc ostatnie wyszukiwania
-                </Text>
-                <Button
-                title="Zaloguj"
-                onPress={do_logowania}
-                />
-            </SafeAreaView>
-            </>
+        <PermissionGate
+        value={"Aby zobaczyc ostatnie wyszukiwania nalezy sie zalogowac"}
+        onPress={do_logowania}
+        name={"Zaloguj sie"}/>
         )
     }
 
 
     return(
     <>
-    <SafeAreaView>
+    <SafeAreaView style={styles.container}>
     <Wallpaper/>
-    <Text>Ostatnie wyszukiwania</Text>
     </SafeAreaView>
     </>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex:1
+    }
+})

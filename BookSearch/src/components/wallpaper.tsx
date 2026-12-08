@@ -4,12 +4,6 @@ import WallpaperImg from "@/assets/images/wallpaper_2.jpg"
 
 export default function Wallpaper() {
 
-
-
-
-
-
-
     return (
         <>
             <View style={StyleSheet.absoluteFill}>
@@ -29,7 +23,6 @@ const styles = StyleSheet.create({
         height:'100%',
         flex:1,
         resizeMode: 'cover',
-    //  justifyContent: 'flex-end',
         alignItems: 'center',
 
     },

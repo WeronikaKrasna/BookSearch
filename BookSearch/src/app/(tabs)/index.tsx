@@ -3,29 +3,48 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useUserStore } from "@/store/useBookStore";
 import * as SecureStore from "expo-secure-store"
 import {useRouter} from "expo-router"
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AppButton from "@/components/AppButton";
 import Wallpaper from "@/components/wallpaper";
+import PermissionGate from "@/components/PermissionGate"
 
 
 const app = () => {
 
-  const userName = useUserStore((state)=> state.name)
+  const [name, setName] = useState<string|null>(null)
   const router = useRouter()
   const clear_name = useUserStore((state)=>state.clear_name)
+  const [isLogged, setIsLogged] = useState<boolean>(false)
 
   useEffect(() => {
   const sprawdz = async () => {
     const zapisany = await SecureStore.getItemAsync("userToken");
-    console.log("AKTUALNY TOKEN W PAMIĘCI:", zapisany);
+    console.log("token w pamieci:", zapisany);
+    if(zapisany) {
+      setIsLogged(true)
+    }
+    const nazwa = await SecureStore.getItemAsync("userName")
+    setName(nazwa)
 }
 sprawdz()
 }, [])
 
   const wylogowanie = async () => {
       await SecureStore.deleteItemAsync("userToken")
-      clear_name()
+      await SecureStore.deleteItemAsync("userName")
       router.replace("/login")
+  }
+  const zaloguj = () => {
+    router.replace('/login')
+  }
+
+  if(isLogged === false) {
+    return(
+      <PermissionGate
+      value={"Aby zobaczyc ekran glowny nalezy sie zalogowac"}
+      onPress={zaloguj}
+      name={"Zaloguj sie"}/>
+    )
   }
   
 
@@ -35,7 +54,7 @@ sprawdz()
       <Wallpaper/>
 
          <View style={styles.Box}>
-          <Text style={styles.text}>Witaj {userName}!</Text>
+          <Text style={styles.text}>Witaj {name}!</Text>
 
         </View>
           <AppButton

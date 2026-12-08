@@ -7,11 +7,10 @@ import { useRouter } from "expo-router"
 import * as ImagePicker from "expo-image-picker"
 import AppButton from "@/components/AppButton"
 import Wallpaper from "@/components/wallpaper"
+import { useIsFocused } from "expo-router"
 
 export default function photoScreen() {
 
-
-    const [isActive, setAvtive] = useState(true)
     const [permission, requestPermission] = useCameraPermissions(false)
     const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined)
     
@@ -20,6 +19,7 @@ export default function photoScreen() {
     const add_uri = useBookStore((state)=> state.add)
 
     const router = useRouter()
+    const isFocused = useIsFocused()
     
 
     if(!permission?.granted) {
@@ -72,7 +72,7 @@ export default function photoScreen() {
     <SafeAreaView style={styles.container}>
     <Wallpaper/>
     <Text>Skanowanie okładki ksiazki</Text>
-    <CameraView ref={useCam} style={{ flex: 1, width: '100%' }} facing="back" />
+    <CameraView ref={useCam} style={{ flex: 1, width: '100%' }} facing="back"  active={isFocused}/>
     <View style={styles.buttons}>
     <AppButton
     name="Zrob zdjecie"

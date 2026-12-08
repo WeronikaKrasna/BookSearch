@@ -26,10 +26,13 @@ export default function register() {
 
     const rejestracja = async () => {
 
-        //if(userpass === repeatpass) {
-       //     Alert.alert("Hasla nie zgadzaja sie")
-       //     return
-       // }
+        console.log(userpass)
+        console.log(repeatpass)
+
+        if(userpass != repeatpass) {
+            Alert.alert("Hasla nie zgadzaja sie")
+            return
+       }
 
         const response = await fetch("http://192.168.1.230:8090/register", {
         method: "POST",
@@ -42,15 +45,23 @@ export default function register() {
         if (text.status === "ok") {
             setUserName(username)
             await SecureStore.setItemAsync("userToken", text.token)
+            await SecureStore.setItemAsync("userName", username)
             router.replace('/(tabs)')
         }
 
-        if (text.status === "Blad w zakladaniu konta") {
+        else if (text.status === "Blad w zakladaniu konta") {
             Alert.alert("Blad w zakladaniu konta")
         }
 
-        if (text.status === "Blad hashowanie") {
+        else if (text.status === "Blad hashowanie") {
             Alert.alert("Wystapil blad")
+        }
+
+        else if(text.status === "Duplikat_usera") {
+            Alert.alert("Uzytkownik o takiej nazwie istnieje")
+        }
+        else {
+             Alert.alert("Nastapil blad. Przepraszamy")
         }
 
     }
